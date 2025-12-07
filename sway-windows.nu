@@ -11,7 +11,11 @@ let focused_workspace_nodes = ($focused_workspace | get nodes) ++ ($focused_work
 def get_apps [root, accumulator] {
   mut accumulator = $accumulator
   if "app_id" in $root {
-    $accumulator = $accumulator | append {app_id: $root.app_id, focused: $root.focused}
+    $accumulator = $accumulator | append {
+      app_id: $root.app_id
+      name: $root.name
+      focused: $root.focused
+    }
   }
   let nodes = $root | get nodes
   for node in $nodes {
@@ -25,4 +29,4 @@ for node in $focused_workspace_nodes {
   $accumulator = get_apps $node $accumulator
 }
 
-$accumulator
+$accumulator | to json
