@@ -9,15 +9,20 @@ let focused_workspace = $workspaces | where id == $focused_workspace_id | get 0
 let focused_workspace_nodes = ($focused_workspace | get nodes) ++ ($focused_workspace | get floating_nodes)
 
 def get_apps [root, accumulator] {
+  mut accumulator = $accumulator
+  if "app_id" in $root {
+    $accumulator = $accumulator | append {app_id: $root.app_id, focused: $root.focused}
+  }
   let nodes = $root | get nodes
   for node in $nodes {
-    get_apps $node $accumulator
+    $accumulator = get_apps $node $accumulator
   }
+  return $accumulator
 }
 
-let accumulator = []
-for node in focused_workspace_nodes {
-  get_apps $node $accumulator
+mut accumulator = []
+for node in $focused_workspace_nodes {
+  $accumulator = get_apps $node $accumulator
 }
 
-$focused_workspace_nodes | to json
+$accumulator
